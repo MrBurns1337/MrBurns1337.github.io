@@ -153,7 +153,15 @@
   .card li::before { content: "›"; position: absolute; left: 2px; color: var(--accent); }
   .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
   .tag { font-family: var(--mono); font-size: .75rem; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted); }
-  .card .ver { position: absolute; top: 26px; right: 26px; font-family: var(--mono); font-size: .75rem; color: var(--accent); opacity: .85; }
+  a.card { display: block; color: inherit; cursor: pointer; }
+  .card .repo {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 22px;
+    font-family: var(--mono); font-size: .82rem; color: var(--accent);
+    opacity: .75; transition: opacity .2s, gap .2s;
+  }
+  .card .repo svg { width: 14px; height: 14px; }
+  .card:hover .repo { opacity: 1; gap: 10px; }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }  .card .ver { position: absolute; top: 26px; right: 26px; font-family: var(--mono); font-size: .75rem; color: var(--accent); opacity: .85; }
 
   /* ---------- Stack ---------- */
   .marquee { margin-top: 50px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
@@ -253,7 +261,7 @@
       <p class="lead reveal">Tools for games and Windows, built because I needed them myself.</p>
 
       <div class="grid">
-        <article class="card wide reveal" style="--accent: var(--cyan)">
+        <a class="card wide reveal" style="--accent: var(--cyan)" href="https://github.com/MrBurns1337/TarkovMapOverlay" target="_blank" rel="noopener">
           <span class="ver">Python</span>
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
           <h3>Tarkov Map Overlay</h3>
@@ -264,9 +272,10 @@
             <li>Quest progress from the game's log files (read-only)</li>
           </ul>
           <div class="tags"><span class="tag">Python</span><span class="tag">WebView2</span><span class="tag">tarkov.dev API</span></div>
-        </article>
+          <span class="repo">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
 
-        <article class="card wide reveal" style="--accent: var(--violet)">
+        <a class="card wide reveal" style="--accent: var(--violet)" href="https://github.com/MrBurns1337/LevelGuide" target="_blank" rel="noopener">
           <span class="ver">v2.13.0</span>
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7l-8-5Z"/><path d="M12 22V12M20 7l-8 5-8-5"/></svg></div>
           <h3>LevelGuide</h3>
@@ -277,15 +286,17 @@
             <li><code>/lg</code> opens the guide, <code>/lg check</code> runs a self-test</li>
           </ul>
           <div class="tags"><span class="tag">Lua</span><span class="tag">WoW API</span><span class="tag">C_Traits</span></div>
-        </article>
+          <span class="repo">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
 
-        <article class="card full reveal" style="--accent: var(--lime)">
+        <a class="card full reveal" style="--accent: var(--lime)" href="https://github.com/MrBurns1337/WinDebloat" target="_blank" rel="noopener">
           <span class="ver">PowerShell</span>
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17 3 3 4-6"/></svg></div>
           <h3>WinDebloat</h3>
           <p>Cleans up Windows 10/11, with a GUI, a dry-run mode and undo: bloatware, telemetry, ads, Copilot and Recall.</p>
           <div class="tags"><span class="tag">PowerShell</span><span class="tag">WinForms</span></div>
-        </article>
+          <span class="repo">View repository <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+        </a>
       </div>
     </div>
   </section>
