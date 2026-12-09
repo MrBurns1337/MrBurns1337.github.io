@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MrBurns1337 — Tools, Overlays & Add-ons</title>
+<meta name="description" content="MrBurns1337 builds gaming tools, overlays, WoW add-ons and Windows utilities.">
+<meta name="theme-color" content="#07070d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2307070d'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-weight='700' font-size='34' fill='%2300f0ff'>B</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070d;
+    --bg-2: #0e0e18;
+    --card: rgba(255,255,255,.035);
+    --line: rgba(255,255,255,.08);
+    --text: #e8e8f2;
+    --muted: #9090a8;
+    --cyan: #00f0ff;
+    --pink: #ff2bd6;
+    --violet: #8b5cf6;
+    --lime: #b6ff3b;
+    --radius: 18px;
+    --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    --sans: 'Space Grotesk', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  ::selection { background: var(--pink); color: #fff; }
+
+  /* ---------- Background ---------- */
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bg::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    opacity: .55;
+  }
+  .blob { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .38; animation: float 22s ease-in-out infinite; }
+  .blob.b1 { width: 520px; height: 520px; background: var(--violet); top: -160px; left: -120px; }
+  .blob.b2 { width: 460px; height: 460px; background: var(--cyan); top: 18%; right: -160px; animation-delay: -7s; opacity: .22; }
+  .blob.b3 { width: 420px; height: 420px; background: var(--pink); bottom: -180px; left: 30%; animation-delay: -14s; opacity: .22; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(60px,40px) scale(1.08); }
+    66% { transform: translate(-40px,70px) scale(.95); }
+  }
+  .noise {
+    position: absolute; inset: 0; opacity: .05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- Navigation ---------- */
+  nav {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 50; display: flex; align-items: center; gap: 4px;
+    padding: 6px; border: 1px solid var(--line); border-radius: 999px;
+    background: rgba(10,10,18,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  nav .logo { font-family: var(--mono); font-weight: 600; padding: 8px 14px; color: var(--cyan); text-shadow: 0 0 12px rgba(0,240,255,.6); }
+  nav a.link { padding: 8px 14px; border-radius: 999px; color: var(--muted); font-size: .92rem; transition: .2s; }
+  nav a.link:hover { color: var(--text); background: rgba(255,255,255,.06); }
+
+  /* ---------- Layout ---------- */
+  .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+  section { padding: 110px 0; }
+  .eyebrow {
+    font-family: var(--mono); font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--cyan); display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  h2 { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; margin-bottom: 18px; }
+  .lead { color: var(--muted); font-size: 1.1rem; max-width: 620px; }
+
+  /* ---------- Hero ---------- */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 120px; }
+  .status {
+    display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--card);
+    font-size: .85rem; color: var(--muted); margin-bottom: 28px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .hero h1 { font-size: clamp(3rem, 9vw, 7rem); line-height: .95; letter-spacing: -.045em; font-weight: 700; }
+  .grad {
+    background: linear-gradient(100deg, var(--cyan), var(--violet) 45%, var(--pink));
+    background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shine 6s linear infinite;
+    filter: drop-shadow(0 0 28px rgba(139,92,246,.35));
+  }
+  @keyframes shine { to { background-position: 200% center; } }
+  .typed { font-family: var(--mono); font-size: clamp(1.05rem, 2.2vw, 1.4rem); color: var(--muted); margin: 26px 0 40px; min-height: 2em; }
+  .typed .prompt { color: var(--pink); }
+  .typed .word { color: var(--text); }
+  .cursor { display: inline-block; width: .6ch; height: 1.15em; background: var(--cyan); vertical-align: text-bottom; margin-left: 3px; box-shadow: 0 0 10px var(--cyan); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 12px;
+    font-weight: 500; transition: transform .2s, box-shadow .2s, background .2s; border: 1px solid var(--line);
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: transparent; }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 40px -10px var(--cyan), 0 0 0 1px var(--cyan); }
+  .btn.ghost { background: var(--card); }
+  .btn.ghost:hover { transform: translateY(-2px); border-color: var(--pink); box-shadow: 0 0 30px -8px var(--pink); }
+
+  .stats { display: flex; gap: 48px; margin-top: 70px; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.2rem; font-weight: 700; letter-spacing: -.03em; }
+  .stat > span { color: var(--muted); font-size: .9rem; }
+
+  /* ---------- Projects ---------- */
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; margin-top: 56px; }
+  .card {
+    --mx: 50%; --my: 50%; --accent: var(--cyan);
+    position: relative; grid-column: span 2; padding: 30px; border-radius: var(--radius);
+    background: var(--card); border: 1px solid var(--line); overflow: hidden; isolation: isolate;
+    transition: transform .3s, border-color .3s;
+  }
+  .card.wide { grid-column: span 3; }
+  .card.full { grid-column: span 6; }
+  .card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(420px circle at var(--mx) var(--my), color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%);
+  }
+  .card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  .card:hover::before { opacity: 1; }
+  .card .icon {
+    width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 22px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--accent); box-shadow: 0 0 24px -6px var(--accent);
+  }
+  .card .icon svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 1.35rem; margin-bottom: 8px; letter-spacing: -.01em; }
+  .card p { color: var(--muted); font-size: .97rem; }
+  .card ul { list-style: none; margin-top: 16px; display: grid; gap: 6px; }
+  .card li { color: var(--muted); font-size: .9rem; padding-left: 18px; position: relative; }
+  .card li::before { content: "›"; position: absolute; left: 2px; color: var(--accent); }
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .tag { font-family: var(--mono); font-size: .75rem; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted); }
+  .card .ver { position: absolute; top: 26px; right: 26px; font-family: var(--mono); font-size: .75rem; color: var(--accent); opacity: .85; }
+
+  /* ---------- Stack ---------- */
+  .marquee { margin-top: 50px; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .track { display: flex; gap: 14px; width: max-content; animation: scroll 35s linear infinite; }
+  .marquee:hover .track { animation-play-state: paused; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+  .chip {
+    font-family: var(--mono); padding: 14px 22px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); white-space: nowrap; display: flex; align-items: center; gap: 10px; font-size: .95rem;
+  }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* ---------- About / Terminal ---------- */
+  .about { display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: center; }
+  .terminal { border-radius: var(--radius); border: 1px solid var(--line); background: rgba(8,8,14,.85); overflow: hidden; box-shadow: 0 30px 80px -30px rgba(139,92,246,.45); }
+  .term-bar { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+  .term-bar i { width: 12px; height: 12px; border-radius: 50%; }
+  .term-bar span { margin-left: 10px; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+  .term-body { padding: 22px 24px; font-family: var(--mono); font-size: .9rem; line-height: 1.9; }
+  .term-body .c { color: var(--pink); }
+  .term-body .k { color: var(--cyan); }
+  .term-body .s { color: var(--lime); }
+  .term-body .m { color: var(--muted); }
+
+  /* ---------- Contact ---------- */
+  .contact {
+    text-align: center; padding: 80px 30px; border-radius: 28px; border: 1px solid var(--line); position: relative; overflow: hidden;
+    background: radial-gradient(600px circle at 50% 0%, rgba(139,92,246,.22), transparent 70%), var(--card);
+  }
+  .contact h2 { margin: 0 auto 18px; max-width: 700px; }
+  .contact .lead { margin: 0 auto 36px; }
+  .contact .cta { justify-content: center; }
+
+  footer { padding: 50px 0 40px; color: var(--muted); font-size: .88rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer code { font-family: var(--mono); color: var(--cyan); }
+
+  /* ---------- Reveal ---------- */
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .card, .card.wide, .card.full { grid-column: auto; }
+    .about { grid-template-columns: 1fr; gap: 40px; }
+    nav a.link.hide-sm { display: none; }
+    .stats { gap: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="noise"></div></div>
+
+<nav>
+  <a href="#top" class="logo">~/mrburns1337</a>
+  <a href="#projects" class="link">Projects</a>
+  <a href="#stack" class="link hide-sm">Stack</a>
+  <a href="#about" class="link hide-sm">About</a>
+  <a href="#contact" class="link">Contact</a>
+</nav>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="status reveal"><span class="dot"></span> Currently working on: Tarkov Map Overlay</div>
+      <h1 class="reveal">Hi, I'm<br><span class="grad">MrBurns1337.</span></h1>
+      <p class="typed reveal"><span class="prompt">&gt;</span> I build <span class="word" id="typed"></span><span class="cursor"></span></p>
+      <div class="cta reveal">
+        <a class="btn primary" href="#projects">
+          View projects
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+        <a class="btn ghost" href="https://github.com/MrBurns1337" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+          GitHub
+        </a>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><b data-count="3">0</b><span>Projects</span></div>
+        <div class="stat"><b data-count="16">0</b><span>Languages in the overlay</span></div>
+        <div class="stat"><b>v<span data-count="2.12" data-dec="2">0</span></b><span>ArkanGuide</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <div class="wrap">
+      <div class="eyebrow reveal">Projects</div>
+      <h2 class="reveal">Things I've built.</h2>
+      <p class="lead reveal">Tools for games and Windows, built because I needed them myself.</p>
+
+      <div class="grid">
+        <article class="card wide reveal" style="--accent: var(--cyan)">
+          <span class="ver">Python</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
+          <h3>Tarkov Map Overlay</h3>
+          <p>An always-on-top overlay with maps, extracts and a quest tracker for Escape from Tarkov, for both PvE and PvP.</p>
+          <ul>
+            <li>German/English interface, game data in 16 languages</li>
+            <li>Doesn't touch the game: no memory reading, no injection</li>
+            <li>Quest progress from the game's log files (read-only)</li>
+          </ul>
+          <div class="tags"><span class="tag">Python</span><span class="tag">WebView2</span><span class="tag">tarkov.dev API</span></div>
+        </article>
+
+        <article class="card wide reveal" style="--accent: var(--violet)">
+          <span class="ver">v2.12.0</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7l-8-5Z"/><path d="M12 22V12M20 7l-8 5-8-5"/></svg></div>
+          <h3>ArkanGuide</h3>
+          <p>An in-game add-on for WoW Forever: a leveling guide with a progress bar, talent check and minimap button, now for every class.</p>
+          <ul>
+            <li><code>/arkan</code> opens the guide, <code>/arkan check</code> checks your progress</li>
+            <li>Comes with HTML guides, a cheat sheet and icons</li>
+          </ul>
+          <div class="tags"><span class="tag">Lua</span><span class="tag">WoW API</span><span class="tag">C_Traits</span></div>
+        </article>
+
+        <article class="card full reveal" style="--accent: var(--lime)">
+          <span class="ver">PowerShell</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="m14 17 3 3 4-6"/></svg></div>
+          <h3>WinDebloat</h3>
+          <p>Cleans up Windows 10/11, with a GUI, a dry-run mode and undo: bloatware, telemetry, ads, Copilot and Recall.</p>
+          <div class="tags"><span class="tag">PowerShell</span><span class="tag">WinForms</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="wrap">
+      <div class="eyebrow reveal">Stack</div>
+      <h2 class="reveal">What I work with.</h2>
+    </div>
+    <div class="marquee reveal">
+      <div class="track" id="track">
+        <span class="chip"><i style="background:#3776ab"></i>Python</span>
+        <span class="chip"><i style="background:#000080;box-shadow:0 0 0 1px #4b6bff"></i>Lua</span>
+        <span class="chip"><i style="background:#5391fe"></i>PowerShell</span>
+        <span class="chip"><i style="background:#e34f26"></i>HTML</span>
+        <span class="chip"><i style="background:#1572b6"></i>CSS</span>
+        <span class="chip"><i style="background:#f7df1e"></i>JavaScript</span>
+        <span class="chip"><i style="background:#f05032"></i>Git</span>
+        <span class="chip"><i style="background:#0078d4"></i>Windows</span>
+        <span class="chip"><i style="background:#d97757"></i>Claude Code</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap about">
+      <div>
+        <div class="eyebrow reveal">About</div>
+        <h2 class="reveal">Gamer. I build my own tools.</h2>
+        <p class="lead reveal">When a game is missing something, I build it myself, whether that's an overlay or an add-on. And since Windows ships with too much stuff, I wrote a tool for that too.</p>
+      </div>
+      <div class="terminal reveal">
+        <div class="term-bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>mrburns1337@dev: ~</span></div>
+        <div class="term-body">
+          <div><span class="c">$</span> whoami</div>
+          <div class="m">mrburns1337</div>
+          <div><span class="c">$</span> cat interests.json</div>
+          <div>{</div>
+          <div>&nbsp;&nbsp;<span class="k">"games"</span>: [<span class="s">"Tarkov"</span>, <span class="s">"WoW Forever"</span>],</div>
+          <div>&nbsp;&nbsp;<span class="k">"builds"</span>: [<span class="s">"Overlays"</span>, <span class="s">"Add-ons"</span>, <span class="s">"Tools"</span>],</div>
+          <div>&nbsp;&nbsp;<span class="k">"os"</span>: <span class="s">"Windows 11"</span>,</div>
+          <div>&nbsp;&nbsp;<span class="k">"motto"</span>: <span class="s">"Build it instead of searching for it"</span></div>
+          <div>}</div>
+          <div><span class="c">$</span> <span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact reveal">
+        <div class="eyebrow">Contact</div>
+        <h2>Got a project or an idea?</h2>
+        <p class="lead">Reach out on GitHub: open an issue, request a feature or just leave feedback.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/MrBurns1337" target="_blank" rel="noopener">Go to GitHub
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <span>© <span id="year"></span> MrBurns1337</span>
+    <span>hosted on <code>GitHub Pages</code></span>
+  </footer>
+</div>
+
+<script>
+  // Typing animation
+  const words = ['gaming overlays.', 'WoW add-ons.', 'Windows tools.', 'things I need myself.'];
+  const el = document.getElementById('typed');
+  let w = 0, i = 0, del = false;
+  (function tick() {
+    const word = words[w];
+    el.textContent = word.slice(0, i);
+    if (!del && i < word.length) { i++; setTimeout(tick, 70); }
+    else if (!del) { del = true; setTimeout(tick, 1600); }
+    else if (i > 0) { i--; setTimeout(tick, 35); }
+    else { del = false; w = (w + 1) % words.length; setTimeout(tick, 300); }
+  })();
+
+  // Reveal on scroll + counters
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      e.target.querySelectorAll('[data-count]').forEach(n => {
+        const end = parseFloat(n.dataset.count), dec = +(n.dataset.dec || 0), t0 = performance.now();
+        (function step(t) {
+          const p = Math.min((t - t0) / 1400, 1), v = end * (1 - Math.pow(1 - p, 3));
+          n.textContent = v.toFixed(dec);
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      });
+      io.unobserve(e.target);
+    });
+  }, { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach((n, k) => { n.style.transitionDelay = (k % 4) * 80 + 'ms'; io.observe(n); });
+
+  // Card spotlight effect
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  // Duplicate marquee for an endless loop
+  const track = document.getElementById('track');
+  track.innerHTML += track.innerHTML;
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
